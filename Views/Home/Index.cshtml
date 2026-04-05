@@ -1,0 +1,51 @@
+@{
+    ViewData["Title"] = "Cinema Ticket System";
+}
+
+<div class="space-y-12">
+    
+    <section class="text-center py-12">
+        <h1 class="text-5xl font-bold text-gray-900 mb-4">Book Your Cinema Tickets</h1>
+        <p class="text-xl text-gray-600 mb-8">Discover and reserve seats for the latest blockbuster movies</p>
+        <div class="space-x-4">
+            <a href="/Screenings" class="inline-block px-8 py-3 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-700 transition">
+                Browse Screenings
+            </a>
+            @if(Context.Session.GetInt32("UserId") == null)
+            {
+                <a href="/Account/Register" class="inline-block px-8 py-3 bg-white text-purple-600 border-2 border-purple-600 rounded-lg font-semibold hover:bg-purple-50 transition">
+                    Get Started
+                </a>
+            }
+        </div>
+    </section>
+
+    <section class="grid md:grid-cols-3 gap-8 my-12">
+        <div class="bg-white p-8 rounded-lg shadow-sm hover:shadow-md transition">
+            <div class="text-4xl mb-4">🎬</div>
+            <h3 class="text-xl font-semibold text-gray-900 mb-2">Browse Movies</h3>
+            <p class="text-gray-600">Explore all available screenings and showtimes</p>
+        </div>
+        <div class="bg-white p-8 rounded-lg shadow-sm hover:shadow-md transition">
+            <div class="text-4xl mb-4">🪑</div>
+            <h3 class="text-xl font-semibold text-gray-900 mb-2">Select Seats</h3>
+            <p class="text-gray-600">View the theater layout and choose your perfect seat</p>
+        </div>
+        <div class="bg-white p-8 rounded-lg shadow-sm hover:shadow-md transition">
+            <div class="text-4xl mb-4">✅</div>
+            <h3 class="text-xl font-semibold text-gray-900 mb-2">Confirm Booking</h3>
+            <p class="text-gray-600">Reserve your seats in seconds</p>
+        </div>
+    </section>
+
+    @if(Context.Session.GetInt32("UserId") == null)
+    {
+        <section class="bg-gradient-to-r from-purple-600 to-purple-700 rounded-lg p-12 text-center text-white">
+            <h2 class="text-3xl font-bold mb-4">Ready to book your tickets?</h2>
+            <p class="text-lg mb-6 opacity-90">Join thousands of movie lovers booking their tickets online</p>
+            <a href="/Account/Register" class="inline-block px-8 py-3 bg-white text-purple-600 rounded-lg font-semibold hover:bg-gray-100 transition">
+                Register Now
+            </a>
+        </section>
+    }
+</div>

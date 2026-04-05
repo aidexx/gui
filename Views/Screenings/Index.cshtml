@@ -1,0 +1,57 @@
+@model IEnumerable<MvcMovie.Models.Screening>
+
+@{
+    ViewData["Title"] = "Available Screenings";
+}
+
+<div class="space-y-6">
+    <div class="flex justify-between items-center">
+        <h1 class="text-4xl font-bold text-gray-900">Available Screenings</h1>
+        @if(Context.Session.GetInt32("IsAdmin") == 1)
+        {
+            <a asp-action="Create" class="px-4 py-2 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-700 transition">
+                + Add Screening
+            </a>
+        }
+    </div>
+
+    @if(!Model.Any())
+    {
+        <div class="bg-yellow-50 border border-yellow-200 text-yellow-700 px-6 py-4 rounded-lg text-center">
+            <p>No screenings available at the moment. Check back soon!</p>
+        </div>
+    }
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        @foreach(var s in Model)
+        {
+            <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition overflow-hidden">
+                <div class="bg-gradient-to-r from-purple-600 to-purple-700 p-4 text-white">
+                    <h2 class="text-xl font-bold">@s.Title</h2>
+                    <p class="text-purple-100">@s.Cinema?.Name</p>
+                </div>
+                <div class="p-4 space-y-3">
+                    <div class="flex items-center text-gray-600">
+                        <span class="text-lg mr-2">🕐</span>
+                        <span>@s.StartTime.ToString("MMM dd, yyyy @ HH:mm")</span>
+                    </div>
+                    <div class="flex items-center text-gray-600">
+                        <span class="text-lg mr-2">📍</span>
+                        <span>@s.Cinema?.Rows rows × @s.Cinema?.SeatsPerRow seats</span>
+                    </div>
+                    <div class="flex gap-2 pt-4">
+                        <a asp-action="Seats" asp-route-id="@s.Id" class="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-700 transition text-center">
+                            Book Now
+                        </a>
+                        @if(Context.Session.GetInt32("IsAdmin") == 1)
+                        {
+                            <a asp-action="Delete" asp-route-id="@s.Id" class="px-4 py-2 bg-red-100 text-red-600 rounded-lg font-semibold hover:bg-red-200 transition">
+                                Delete
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

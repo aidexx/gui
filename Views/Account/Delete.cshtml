@@ -1,0 +1,29 @@
+@model MvcMovie.Models.ApplicationUser
+
+@{
+    ViewData["Title"] = "Delete Account";
+}
+
+<div class="max-w-md mx-auto">
+    <div class="bg-white rounded-lg shadow-md p-8 border-l-4 border-red-500">
+        <h2 class="text-3xl font-bold text-gray-900 mb-4">Delete Account</h2>
+        <p class="text-gray-600 mb-6">Are you sure you want to delete your account? This action cannot be undone and all your bookings will be lost.</p>
+
+        <div class="bg-gray-50 rounded-lg p-4 mb-6">
+            <p class="text-sm text-gray-600">Account Owner</p>
+            <p class="text-lg font-semibold text-gray-900">@Model.FirstName @Model.LastName</p>
+        </div>
+
+        <form asp-action="Delete" method="post" class="space-y-3">
+            <input type="hidden" asp-for="Id" />
+            <div class="flex gap-3">
+                <button type="submit" class="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg font-semibold hover:bg-red-700 transition">
+                    Delete Account
+                </button>
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 transition text-center">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>

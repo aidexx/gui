@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Cinema Booking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50">
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <a asp-controller="Home" asp-action="Index" class="flex items-center">
+                    <div class="text-2xl font-bold text-purple-600">🎬 CinemaHub</div>
+                </a>
+
+                <div class="hidden md:flex items-center space-x-1">
+                    <a asp-controller="Home" asp-action="Index" class="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition">Home</a>
+                    <a asp-controller="Screenings" asp-action="Index" class="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition">Screenings</a>
+                    @if(Context.Session.GetInt32("IsAdmin") == 1)
+                    {
+                        <a asp-controller="Account" asp-action="Users" class="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition">Users</a>
+                    }
+                    @if(Context.Session.GetInt32("UserId") != null)
+                    {
+                        <a asp-controller="Account" asp-action="Edit" asp-route-id="@Context.Session.GetInt32("UserId")" class="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition">Profile</a>
+                        <a asp-controller="Account" asp-action="Logout" class="px-3 py-2 rounded-md text-sm font-medium bg-red-100 text-red-700 hover:bg-red-200 transition">Logout</a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Login" class="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition">Login</a>
+                        <a asp-controller="Account" asp-action="Register" class="ml-2 px-4 py-2 rounded-md text-sm font-medium bg-purple-600 text-white hover:bg-purple-700 transition">Register</a>
+                    }
+                </div>
+
+                <div class="md:hidden">
+                    <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="text-gray-700 hover:text-gray-900">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div id="mobile-menu" class="hidden md:hidden pb-3 border-t">
+                <a asp-controller="Home" asp-action="Index" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100">Home</a>
+                <a asp-controller="Screenings" asp-action="Index" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100">Screenings</a>
+                @if(Context.Session.GetInt32("UserId") != null)
+                {
+                    <a asp-controller="Account" asp-action="Edit" asp-route-id="@Context.Session.GetInt32("UserId")" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100">Profile</a>
+                    <a asp-controller="Account" asp-action="Logout" class="block px-3 py-2 rounded-md text-base font-medium text-red-600 hover:bg-gray-100">Logout</a>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100">Login</a>
+                    <a asp-controller="Account" asp-action="Register" class="block px-3 py-2 rounded-md text-base font-medium bg-purple-600 text-white hover:bg-purple-700">Register</a>
+                }
+            </div>
+        </nav>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        @RenderBody()
+    </main>
+
+    <footer class="bg-gray-900 text-gray-400 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="text-center">
+                <p>&copy; 2026 CinemaHub. Book your tickets online.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
