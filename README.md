@@ -24,7 +24,7 @@ The application allows users to register, manage their profiles, browse movie sc
 - **Entity Framework Core**
 - **MySQL**
 - **Razor Views**
-- **Bootstrap**
+- **Tailwind CSS**
 - **BCrypt**
 - **HTML/CSS**
 
