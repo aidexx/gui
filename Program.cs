@@ -28,30 +28,6 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
     db.Database.EnsureCreated();
-
-    if (!db.Cinemas.Any())
-    {
-        db.Cinemas.AddRange(
-            new MvcMovie.Models.Cinema { Name = "Cinema A", Rows = 5, SeatsPerRow = 8 },
-            new MvcMovie.Models.Cinema { Name = "Cinema B", Rows = 6, SeatsPerRow = 10 },
-            new MvcMovie.Models.Cinema { Name = "Cinema C", Rows = 4, SeatsPerRow = 6 }
-        );
-        db.SaveChanges();
-    }
-
-    if (!db.Users.Any())
-    {
-        var adminUser = new MvcMovie.Models.ApplicationUser
-        {
-            FirstName = "Admin",
-            LastName = "User",
-            PhoneNumber = "0000000000",
-            Password = BCrypt.Net.BCrypt.HashPassword("admin123"),
-            IsAdmin = true
-        };
-        db.Users.Add(adminUser);
-        db.SaveChanges();
-    }
 }
 
 if (!app.Environment.IsDevelopment())
