@@ -3,33 +3,41 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Cinema Booking</title>
+    <title>OutRent - @ViewData["Title"]</title>
+    <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏖️</text></svg>" />
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-50">
     <header class="bg-white shadow-sm sticky top-0 z-50">
         <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
-                <a asp-controller="Home" asp-action="Index" class="flex items-center">
-                    <div class="text-2xl font-bold text-purple-600">🎬 CinemaHub</div>
-                </a>
+                <div class="flex items-center">
+                    <a asp-controller="Home" asp-action="Index">
+                        <div class="text-2xl font-bold text-blue-600">🏖️ OutRent</div>
+                    </a>
+                    @if (Context.Session.GetInt32("IsAdmin") == 1)
+                        {
+                            <div class="px-3 py-2 rounded-md text-sm font-medium text-white bg-red-600 px-8 ml-6">Administrator</div>
+                        }
+                </div>
 
-                <div class="hidden md:flex items-center space-x-1">
+                <div class="hidden md:flex items-center space-x-4">
                     <a asp-controller="Home" asp-action="Index" class="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition">Home</a>
-                    <a asp-controller="Screenings" asp-action="Index" class="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition">Screenings</a>
+                    <a asp-controller="Catalog" asp-action="Index" class="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition">Catalog</a>
                     @if(Context.Session.GetInt32("IsAdmin") == 1)
                     {
+                        <a asp-controller="Catalog" asp-action="" class="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition">Locations</a>
                         <a asp-controller="Account" asp-action="Users" class="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition">Users</a>
                     }
                     @if(Context.Session.GetInt32("UserId") != null)
                     {
-                        <a asp-controller="Account" asp-action="Edit" asp-route-id="@Context.Session.GetInt32("UserId")" class="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition">Profile</a>
+                        <a asp-controller="Account" asp-action="Bookings" asp-route-id="@Context.Session.GetInt32("UserId")" class="px-3 py-2 rounded-md text-sm font-medium text-white bg-blue-600 hover:text-gray-900 hover:bg-gray-100 transition">My Bookings</a>
                         <a asp-controller="Account" asp-action="Logout" class="px-3 py-2 rounded-md text-sm font-medium bg-red-100 text-red-700 hover:bg-red-200 transition">Logout</a>
                     }
                     else
                     {
                         <a asp-controller="Account" asp-action="Login" class="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition">Login</a>
-                        <a asp-controller="Account" asp-action="Register" class="ml-2 px-4 py-2 rounded-md text-sm font-medium bg-purple-600 text-white hover:bg-purple-700 transition">Register</a>
+                        <a asp-controller="Account" asp-action="Register" class="ml-2 px-4 py-2 rounded-md text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 transition">Register</a>
                     }
                 </div>
 
@@ -53,7 +61,7 @@
                 else
                 {
                     <a asp-controller="Account" asp-action="Login" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100">Login</a>
-                    <a asp-controller="Account" asp-action="Register" class="block px-3 py-2 rounded-md text-base font-medium bg-purple-600 text-white hover:bg-purple-700">Register</a>
+                    <a asp-controller="Account" asp-action="Register" class="block px-3 py-2 rounded-md text-base font-medium bg-blue-600 text-white hover:bg-blue-700">Register</a>
                 }
             </div>
         </nav>
@@ -66,7 +74,9 @@
     <footer class="bg-gray-900 text-gray-400 mt-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             <div class="text-center">
-                <p>&copy; 2026 CinemaHub. Book your tickets online.</p>
+                <p>
+                    &copy; 2026 OutRent. Outdoor equipment rentals.
+                </p>
             </div>
         </div>
     </footer>

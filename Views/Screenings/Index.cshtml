@@ -1,16 +1,16 @@
 @model IEnumerable<MvcMovie.Models.Screening>
 
 @{
-    ViewData["Title"] = "Available Screenings";
+    ViewData["Title"] = "Available Bookings";
 }
 
 <div class="space-y-6">
     <div class="flex justify-between items-center">
-        <h1 class="text-4xl font-bold text-gray-900">Available Screenings</h1>
+        <h1 class="text-4xl font-bold text-gray-900">@ViewData["Title"]</h1>
         @if(Context.Session.GetInt32("IsAdmin") == 1)
         {
-            <a asp-action="Create" class="px-4 py-2 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-700 transition">
-                + Add Screening
+            <a asp-action="Create" class="px-4 py-2 bg-red-600 text-white rounded-lg font-semibold hover:bg-red-700 transition">
+                + Add Item
             </a>
         }
     </div>
@@ -18,7 +18,7 @@
     @if(!Model.Any())
     {
         <div class="bg-yellow-50 border border-yellow-200 text-yellow-700 px-6 py-4 rounded-lg text-center">
-            <p>No screenings available at the moment. Check back soon!</p>
+            <p>No items available at the moment. Check back soon!</p>
         </div>
     }
 

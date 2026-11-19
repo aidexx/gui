@@ -15,14 +15,19 @@ builder.Services.AddSession(options =>
     options.Cookie.SameSite = Microsoft.AspNetCore.Http.SameSiteMode.Strict;
 });
 
+var configuration = new ConfigurationBuilder()
+    .SetBasePath(AppContext.BaseDirectory)
+    .AddJsonFile("appsettings.json")
+    .Build();
+
+var connectionString = configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is missing.");
+
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
-    var connectionString = "Server=localhost;Port=3306;Database=CinemaDb;Uid=root;Pwd=;";
-    options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString));
+ options.UseSqlServer(connectionString);
 });
 
 var app = builder.Build();
-
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
