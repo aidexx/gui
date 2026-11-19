@@ -1,0 +1,19 @@
+@model MvcRental.ViewModels.EquipmentFormViewModel
+@{
+    ViewData["Title"] = "Edit equipment";
+}
+
+<h1 class="h3 mb-3">Edit equipment</h1>
+
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <partial name="_EquipmentFields" model="Model" />
+
+    <button type="submit" class="ml-2 px-4 py-2 rounded-md text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 transition">Save</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="ml-2 px-4 py-2 rounded-md text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 transition">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

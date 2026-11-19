@@ -7,7 +7,7 @@ using MvcRental.Models;
 using MvcRental.ViewModels;
 using MvcRental.Data;
 
-namespace OutdoorRental.Controllers;
+namespace MvcRental.Controllers;
 
 /// <summary>
 /// A reservation is a rental that starts immediately: one unit is taken from a location,

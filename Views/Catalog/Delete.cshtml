@@ -1,0 +1,31 @@
+@model MvcRental.ViewModels.EquipmentDeleteViewModel
+@{
+    ViewData["Title"] = "Delete equipment";
+}
+
+<partial name="_Messages" />
+
+<h1 class="h3 mb-3">Delete equipment</h1>
+
+<div class="alert alert-warning">
+    Are you sure you want to delete <strong>@Model.InventoryNumber</strong> and all of its
+    @Model.UnitCount unit(s)? This cannot be undone. Equipment that has rental or transfer history cannot be deleted.
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Inventory number</dt>
+    <dd class="col-sm-9">@Model.InventoryNumber</dd>
+
+    <dt class="col-sm-3">Description</dt>
+    <dd class="col-sm-9">@Model.Description</dd>
+
+    <dt class="col-sm-3">Units</dt>
+    <dd class="col-sm-9">@Model.UnitCount</dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="RowVersion" />
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-link">Cancel</a>
+</form>

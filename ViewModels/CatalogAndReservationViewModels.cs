@@ -20,10 +20,13 @@ public class CatalogItemViewModel
 {
     public int Id { get; set; }
     public string? InventoryNumber { get; set; }
+    public string? Name { get; set; }
     public string? Description { get; set; }
     public string? CategoryName { get; set; }
     public int YearOfPurchase { get; set; }
     public decimal DailyRentalCost { get; set; }
+
+    //public Lo
 
     /// <summary>All units of the batch that are not withdrawn.</summary>
     public int TotalUnits { get; set; }
@@ -44,6 +47,7 @@ public class CatalogDetailsViewModel
 {
     public int Id { get; set; }
     public string? InventoryNumber { get; set; }
+    public string? Name { get; set; }
     public string? Description { get; set; }
     public string? CategoryName { get; set; }
     public int YearOfPurchase { get; set; }
@@ -66,6 +70,9 @@ public class EquipmentFormViewModel
 
     [Required, StringLength(1000)]
     public string Description { get; set; } = null!;
+
+    [Required, StringLength(1000)]
+    public string Name { get; set; } = null!;
 
     [Display(Name = "Category")]
     public int? CategoryId { get; set; }
@@ -100,6 +107,7 @@ public class EquipmentDeleteViewModel
 {
     public int Id { get; set; }
     public string? InventoryNumber { get; set; }
+    public string? Name { get; set; }
     public string? Description { get; set; }
     public int UnitCount { get; set; }
     public byte[] RowVersion { get; set; } = Array.Empty<byte>();
@@ -118,6 +126,7 @@ public class ReservationListItemViewModel
 {
     public int Id { get; set; }
     public string? InventoryNumber { get; set; }
+    public string? Name { get; set; }
     public string? Description { get; set; }
     public int UnitNumber { get; set; }
     public string? UserName { get; set; }
@@ -138,6 +147,7 @@ public class CreateReservationViewModel
 
     // Display only (not required on POST).
     public string? InventoryNumber { get; set; }
+    public string? Name { get; set; }
     public string? Description { get; set; }
     public decimal DailyRentalCost { get; set; }
     public decimal Balance { get; set; }
@@ -158,6 +168,7 @@ public class ReturnReservationViewModel
 
     // Display only (not required on POST).
     public string? InventoryNumber { get; set; }
+    public string? Name { get; set; }
     public string? Description { get; set; }
     public string? PickupLocationName { get; set; }
 

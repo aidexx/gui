@@ -1,0 +1,27 @@
+@model MvcRental.ViewModels.EquipmentFormViewModel
+@{
+    ViewData["Title"] = "Add equipment";
+}
+
+<div class="max-w-xl mx-auto">
+    <div class="bg-white rounded-lg shadow-md p-8">
+        <h2 class="text-3xl font-bold text-gray-900 mb-6">Create New Rental</h2>
+
+        <p class="text-muted mb-6">
+            An equipment entry is one purchased batch. Enter how many units it contains and where they are stored.
+        </p>
+
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <partial name="_EquipmentFields" model="Model" />
+
+            <button type="submit" class="ml-2 px-4 py-2 rounded-md text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 transition">Create</button>
+            <a asp-action="Index" class="ml-2 px-4 py-2 rounded-md text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 transition">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

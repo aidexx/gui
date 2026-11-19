@@ -12,6 +12,9 @@ namespace MvcRental.Models
         [Required, StringLength(1000)]
         public string Description { get; set; } = null!;
 
+        [Required, StringLength(1000)]
+        public string Name { get; set; } = null!;
+
         public int CategoryId { get; set; }
 
         [Range(1900, 2100)]

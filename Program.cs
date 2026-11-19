@@ -1,6 +1,7 @@
+using BCrypt.Net;
 using Microsoft.EntityFrameworkCore;
 using MvcRental.Data;
-using BCrypt.Net;
+using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -33,7 +34,26 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<RentalDbContext>();
 
     await db.Database.EnsureCreatedAsync();
+
+    var adminExists = db.Users.Where(u => u.IsAdmin).Any();
+    if (!adminExists)
+    {
+        _ = db.Users.Update(new MvcRental.Models.ApplicationUser() 
+        { 
+            FirstName = "admin",
+            LastName = "admin",
+            PhoneNumber = "+123456",
+            IsAdmin = true,
+            Balance = 999999999999999,
+            Password = BCrypt.Net.BCrypt.HashPassword(configuration.GetValue<string>("DefaultPassword")),
+        });
+        await db.SaveChangesAsync();
+    }
 }
+
+var culture = new CultureInfo("en-US");
+CultureInfo.DefaultThreadCurrentCulture = culture;
+CultureInfo.DefaultThreadCurrentUICulture = culture;
 
 if (!app.Environment.IsDevelopment())
 {

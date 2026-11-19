@@ -1,0 +1,37 @@
+@model MvcRental.ViewModels.ReturnReservationViewModel
+@{
+    ViewData["Title"] = "Return equipment";
+}
+
+<h1 class="h3 mb-3">Return equipment</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">Equipment</dt>
+    <dd class="col-sm-9">
+        @Model.InventoryNumber
+        <div class="small text-muted">@Model.Description</div>
+    </dd>
+
+    <dt class="col-sm-3">Picked up at</dt>
+    <dd class="col-sm-9">@Model.PickupLocationName</dd>
+</dl>
+
+<form asp-action="Return" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="RowVersion" />
+
+    <div class="mb-3">
+        <label asp-for="ReturnLocationId" class="form-label"></label>
+        <select asp-for="ReturnLocationId" asp-items="Model.Locations" class="form-select"></select>
+        <span asp-validation-for="ReturnLocationId" class="text-danger"></span>
+        <div class="form-text">By default the equipment is returned to the location where it was picked up.</div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Confirm return</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-link">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

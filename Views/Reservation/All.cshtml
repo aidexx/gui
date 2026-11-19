@@ -1,0 +1,19 @@
+@model MvcRental.ViewModels.ReservationListViewModel
+@{
+    ViewData["Title"] = "All reservations";
+}
+
+<partial name="_Messages" />
+
+<h1 class="h3 mb-3">All reservations</h1>
+
+<ul class="nav nav-pills mb-3">
+    <li class="nav-item">
+        <a class="nav-link @(Model.OnlyOpen ? "" : "active")" asp-action="All" asp-route-onlyOpen="false">All</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(Model.OnlyOpen ? "active" : "")" asp-action="All" asp-route-onlyOpen="true">Not returned yet</a>
+    </li>
+</ul>
+
+<partial name="_ReservationTable" model="Model" />

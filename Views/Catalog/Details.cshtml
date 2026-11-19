@@ -1,0 +1,70 @@
+@model MvcRental.ViewModels.CatalogDetailsViewModel
+@{
+    ViewData["Title"] = Model.InventoryNumber;
+    bool isAdmin = Context.Session.GetInt32("IsAdmin") == 1;
+}
+
+<partial name="_Messages" />
+
+<h1 class="h3 mb-3">
+    @Model.InventoryNumber
+    <small class="text-muted">@Model.CategoryName</small>
+</h1>
+
+<div class="mb-3">
+    <div class="block text-sm font-medium text-gray-700 mb-1">dd</div>  
+</div>
+
+<h2 class="h5 mt-3">Available now</h2>
+@if (!Model.Availability.Any())
+{
+    <div class="alert alert-warning">No units are available at the moment.</div>
+}
+else
+{
+    <table class="table table-sm w-auto">
+        <thead>
+            <tr>
+                <th>Location</th>
+                <th>City</th>
+                <th class="text-end">Free units</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var a in Model.Availability)
+            {
+                <tr>
+                    <td>@a.LocationName</td>
+                    <td>@a.City</td>
+                    <td class="text-end">@a.AvailableUnits</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <a asp-controller="Reservations" asp-action="Create" asp-route-equipmentId="@Model.Id"
+       class="btn btn-success">Rent this equipment</a>
+}
+
+@if (isAdmin)
+{
+    <hr class="my-4" />
+    <h2 class="h5">Add units to this batch</h2>
+    <form asp-action="AddUnits" asp-route-id="@Model.Id" method="post" class="row g-2 mb-4">
+        <div class="col-md-3">
+            <label for="count" class="form-label">Number of units</label>
+            <input type="number" id="count" name="count" value="1" min="1" max="1000" class="form-control" />
+        </div>
+        <div class="col-md-5">
+            <label for="locationId" class="form-label">Location</label>
+            <select id="locationId" name="locationId" asp-items="Model.Locations" class="form-select"></select>
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-outline-primary">Add units</button>
+        </div>
+    </form>
+
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Delete</a>
+}
+
+<a asp-action="Index" class="btn btn-link">Back to the catalog</a>

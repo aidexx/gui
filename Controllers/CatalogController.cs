@@ -49,6 +49,7 @@ public class CatalogController : Controller
                 Id = e.Id,
                 InventoryNumber = e.InventoryNumber,
                 Description = e.Description,
+                Name = e.Name,
                 CategoryName = e.Category.Name,
                 YearOfPurchase = e.YearOfPurchase,
                 DailyRentalCost = e.DailyRentalCost,
@@ -136,19 +137,30 @@ public class CatalogController : Controller
     // ---------- Administration ----------
 
     // GET /Catalog/Create
-    [Authorize(Roles = AppRoles.Administrator)]
     public async Task<IActionResult> Create()
     {
+        var isAdmin = HttpContext.Session.GetInt32("IsAdmin") == 1;
+
+        if (!isAdmin)
+        {
+            return Unauthorized();
+        }
+
         var vm = new EquipmentFormViewModel();
         await LoadFormListsAsync(vm);
         return View(vm);
     }
 
-    // POST /Catalog/Create
     [HttpPost, ValidateAntiForgeryToken]
-    [Authorize(Roles = AppRoles.Administrator)]
     public async Task<IActionResult> Create(EquipmentFormViewModel vm)
     {
+        var isAdmin = HttpContext.Session.GetInt32("IsAdmin") == 1;
+
+        if ( !isAdmin)
+        {
+            return Unauthorized();
+        }
+
         await ValidateFormAsync(vm, isCreate: true);
 
         if (!ModelState.IsValid)
@@ -160,6 +172,7 @@ public class CatalogController : Controller
         var equipment = new Equipment
         {
             InventoryNumber = vm.InventoryNumber.Trim(),
+            Name = vm.Name.Trim(),
             Description = vm.Description.Trim(),
             YearOfPurchase = vm.YearOfPurchase,
             PurchasePrice = vm.PurchasePrice,
@@ -200,9 +213,15 @@ public class CatalogController : Controller
     }
 
     // GET /Catalog/Edit/5
-    [Authorize(Roles = AppRoles.Administrator)]
     public async Task<IActionResult> Edit(int? id)
     {
+        var isAdmin = HttpContext.Session.GetInt32("IsAdmin") == 1;
+
+        if (!isAdmin)
+        {
+            return Unauthorized();
+        }
+
         if (id == null)
         {
             return NotFound();
@@ -218,6 +237,7 @@ public class CatalogController : Controller
         {
             Id = equipment.Id,
             InventoryNumber = equipment.InventoryNumber,
+            Name = equipment.Name,
             Description = equipment.Description,
             CategoryId = equipment.CategoryId,
             YearOfPurchase = equipment.YearOfPurchase,
@@ -232,9 +252,15 @@ public class CatalogController : Controller
 
     // POST /Catalog/Edit/5
     [HttpPost, ValidateAntiForgeryToken]
-    [Authorize(Roles = AppRoles.Administrator)]
     public async Task<IActionResult> Edit(int id, EquipmentFormViewModel vm)
     {
+        var isAdmin = HttpContext.Session.GetInt32("IsAdmin") == 1;
+
+        if (!isAdmin)
+        {
+            return Unauthorized();
+        }
+
         if (id != vm.Id)
         {
             return NotFound();
@@ -260,6 +286,7 @@ public class CatalogController : Controller
 
         equipment.InventoryNumber = vm.InventoryNumber.Trim();
         equipment.Description = vm.Description.Trim();
+        equipment.Name = vm.Name.Trim();
         equipment.YearOfPurchase = vm.YearOfPurchase;
         equipment.PurchasePrice = vm.PurchasePrice;
         equipment.DailyRentalCost = vm.DailyRentalCost;
@@ -308,9 +335,15 @@ public class CatalogController : Controller
 
     // POST /Catalog/AddUnits/5  (adds units to an existing batch)
     [HttpPost, ValidateAntiForgeryToken]
-    [Authorize(Roles = AppRoles.Administrator)]
     public async Task<IActionResult> AddUnits(int id, int count, int locationId)
     {
+        var isAdmin = HttpContext.Session.GetInt32("IsAdmin") == 1;
+
+        if (!isAdmin)
+        {
+            return Unauthorized();
+        }
+
         if (!await _db.Equipment.AnyAsync(e => e.Id == id))
         {
             return NotFound();
@@ -358,9 +391,16 @@ public class CatalogController : Controller
     }
 
     // GET /Catalog/Delete/5
-    [Authorize(Roles = AppRoles.Administrator)]
     public async Task<IActionResult> Delete(int? id)
     {
+
+        var isAdmin = HttpContext.Session.GetInt32("IsAdmin") == 1;
+
+        if (!isAdmin)
+        {
+            return Unauthorized();
+        }
+
         if (id == null)
         {
             return NotFound();
@@ -373,6 +413,7 @@ public class CatalogController : Controller
             {
                 Id = e.Id,
                 InventoryNumber = e.InventoryNumber,
+                Name = e.Name,
                 Description = e.Description,
                 UnitCount = e.Units.Count,
                 RowVersion = e.RowVersion
@@ -389,9 +430,15 @@ public class CatalogController : Controller
 
     // POST /Catalog/Delete/5
     [HttpPost, ValidateAntiForgeryToken]
-    [Authorize(Roles = AppRoles.Administrator)]
     public async Task<IActionResult> Delete(EquipmentDeleteViewModel vm)
     {
+        var isAdmin = HttpContext.Session.GetInt32("IsAdmin") == 1;
+
+        if (!isAdmin)
+        {
+            return Unauthorized();
+        }
+
         var equipment = await _db.Equipment.FirstOrDefaultAsync(e => e.Id == vm.Id);
         if (equipment == null)
         {

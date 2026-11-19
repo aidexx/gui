@@ -67,7 +67,7 @@ namespace MvcRental.Controllers
                 }
 
                 TempData["Success"] = "Account created successfully! Welcome!";
-                return RedirectToAction("Edit", "Account", new { id = user.Id });
+                return RedirectToAction("Home", "Index");
             }
 
             ViewBag.Error = string.Join("; ", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage));
