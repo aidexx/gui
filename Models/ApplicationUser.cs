@@ -1,7 +1,9 @@
+using Microsoft.AspNetCore.Identity;
+using MvcRental.Models;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace MvcMovie.Models
+namespace MvcRental.Models
 {
     public class ApplicationUser
     {
@@ -20,6 +22,7 @@ namespace MvcMovie.Models
         [Phone(ErrorMessage = "Please enter a valid phone number")]
         public required string PhoneNumber { get; set; }
 
+        public decimal Balance { get; set; }
         public bool IsAdmin { get; set; } = false;
 
         [Required(ErrorMessage = "Password is required")]
@@ -28,6 +31,28 @@ namespace MvcMovie.Models
         public required string Password { get; set; }
 
         [Timestamp]
-        public byte[]? RowVersion { get; set; }
+        public byte[]? RowVersion { get; set; } = Array.Empty<byte>();
+
+        public ICollection<Rental> Rentals { get; set; } = new List<Rental>();
+        public ICollection<AccountTransaction> Transactions { get; set; } = new List<AccountTransaction>();
+    }
+
+    public class ApplicationUser2 : IdentityUser
+    {
+        [Required, StringLength(50)]
+        public string FirstName { get; set; } = null!;
+
+        [Required, StringLength(50)]
+        public string LastName { get; set; } = null!;
+
+        /// <summary>Money available on the user's account; rent is paid from it.</summary>
+        public decimal Balance { get; set; }
+
+        /// <summary>Optimistic concurrency token (several administrators may edit the same user/account).</summary>
+        [Timestamp]
+        public byte[] RowVersion { get; set; } = Array.Empty<byte>();
+
+        public ICollection<Rental> Rentals { get; set; } = new List<Rental>();
+        public ICollection<AccountTransaction> Transactions { get; set; } = new List<AccountTransaction>();
     }
 }

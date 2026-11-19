@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using MvcMovie.Data;
+using MvcRental.Data;
 using BCrypt.Net;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -22,7 +22,7 @@ var configuration = new ConfigurationBuilder()
 
 var connectionString = configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is missing.");
 
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
+builder.Services.AddDbContext<RentalDbContext>(options =>
 {
  options.UseSqlServer(connectionString);
 });
@@ -30,9 +30,9 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
-    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    var db = scope.ServiceProvider.GetRequiredService<RentalDbContext>();
 
-    db.Database.EnsureCreated();
+    await db.Database.EnsureCreatedAsync();
 }
 
 if (!app.Environment.IsDevelopment())
@@ -56,4 +56,4 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
-app.Run();
+await app.RunAsync();

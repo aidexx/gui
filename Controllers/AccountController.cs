@@ -1,16 +1,16 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using MvcMovie.Data;
-using MvcMovie.Models;
+using MvcRental.Data;
+using MvcRental.Models;
 using BCrypt.Net;
 
-namespace MvcMovie.Controllers
+namespace MvcRental.Controllers
 {
     public class AccountController : Controller
     {
-        private readonly ApplicationDbContext _db;
+        private readonly RentalDbContext _db;
 
-        public AccountController(ApplicationDbContext db)
+        public AccountController(RentalDbContext db)
         {
             _db = db;
         }

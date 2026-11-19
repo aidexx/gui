@@ -1,4 +1,4 @@
-namespace MvcMovie.Models
+namespace MvcRental.ViewModels
 {
     public class ErrorViewModel
     {

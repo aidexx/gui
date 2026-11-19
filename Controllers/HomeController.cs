@@ -1,8 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
-using MvcMovie.Models;
+using MvcRental.Models;
 using System.Diagnostics;
+using MvcRental.ViewModels;
 
-namespace MvcMovie.Controllers
+namespace MvcRental.Controllers
 {
     public class HomeController : Controller
     {
