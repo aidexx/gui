@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using MvcRental.Models;
 using MvcRental.ViewModels;
 using MvcRental.Data;
+using MvcRental.Models.Rentals;
 
 namespace MvcRental.Controllers;
 

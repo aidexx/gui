@@ -1,6 +1,7 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using MvcRental.Models.Rentals;
+using System.ComponentModel.DataAnnotations;
 
-namespace MvcRental.Models
+namespace MvcRental.Models.Catalog
 {
     public class EquipmentUnit
     {

@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using MvcRental.Models;
+using MvcRental.Models.Account;
+using MvcRental.Models.Catalog;
+using MvcRental.Models.Rentals;
 using System.Reflection.Emit;
 
 namespace MvcRental.Data
@@ -62,7 +64,7 @@ namespace MvcRental.Data
                 e.HasIndex(x => new { x.EquipmentId, x.UnitNumber }).IsUnique();
                 e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
 
-                // Deleting an equipment entry deletes its units (blocked by Rental/Transfer FKs if they have history).
+                // Deleting an equipment entry deletes its units (blocked by Rentals/Transfer FKs if they have history).
                 e.HasOne(x => x.Equipment)
                     .WithMany(q => q.Units)
                     .HasForeignKey(x => x.EquipmentId)

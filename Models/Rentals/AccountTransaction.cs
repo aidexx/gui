@@ -1,6 +1,7 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using MvcRental.Models.Account;
+using System.ComponentModel.DataAnnotations;
 
-namespace MvcRental.Models
+namespace MvcRental.Models.Rentals
 {
     public class AccountTransaction
     {
@@ -19,7 +20,7 @@ namespace MvcRental.Models
         /// <summary>Administrator acting as cashier (null for automatic rental payments).</summary>
         public int? PerformedByAdminId { get; set; }
 
-        /// <summary>Rental this transaction belongs to, if any.</summary>
+        /// <summary>Rentals this transaction belongs to, if any.</summary>
         public int? RentalId { get; set; }
 
         public ApplicationUser User { get; set; } = null!;

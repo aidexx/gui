@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MvcRental.Data;
-using MvcRental.Models;
 using BCrypt.Net;
+using MvcRental.Models.Account;
 
 namespace MvcRental.Controllers
 {

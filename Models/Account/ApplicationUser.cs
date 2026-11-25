@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Identity;
-using MvcRental.Models;
+using MvcRental.Models.Rentals;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace MvcRental.Models
+namespace MvcRental.Models.Account
 {
     public class ApplicationUser
     {

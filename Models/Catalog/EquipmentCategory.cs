@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace MvcRental.Models
+namespace MvcRental.Models.Catalog
 {
     public class EquipmentCategory
     {

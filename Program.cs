@@ -1,6 +1,7 @@
 using BCrypt.Net;
 using Microsoft.EntityFrameworkCore;
 using MvcRental.Data;
+using MvcRental.Models.Account;
 using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -38,7 +39,7 @@ using (var scope = app.Services.CreateScope())
     var adminExists = db.Users.Where(u => u.IsAdmin).Any();
     if (!adminExists)
     {
-        _ = db.Users.Update(new MvcRental.Models.ApplicationUser() 
+        _ = db.Users.Update(new ApplicationUser() 
         { 
             FirstName = "admin",
             LastName = "admin",

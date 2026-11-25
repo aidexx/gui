@@ -1,6 +1,8 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using MvcRental.Models.Account;
+using MvcRental.Models.Catalog;
+using System.ComponentModel.DataAnnotations;
 
-namespace MvcRental.Models
+namespace MvcRental.Models.Rentals
 {
     public class Rental
     {
