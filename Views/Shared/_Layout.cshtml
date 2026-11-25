@@ -26,12 +26,12 @@
                     <a asp-controller="Catalog" asp-action="Index" class="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition">Catalog</a>
                     @if(Context.Session.GetInt32("IsAdmin") == 1)
                     {
-                        <a asp-controller="Catalog" asp-action="" class="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition">Locations</a>
+                        <a asp-controller="Catalog" asp-action="Locations" class="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition">Locations</a>
                         <a asp-controller="Account" asp-action="Users" class="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition">Users</a>
                     }
                     @if(Context.Session.GetInt32("UserId") != null)
                     {
-                        <a asp-controller="Account" asp-action="Bookings" asp-route-id="@Context.Session.GetInt32("UserId")" class="px-3 py-2 rounded-md text-sm font-medium text-white bg-blue-600 hover:text-gray-900 hover:bg-gray-100 transition">My Bookings</a>
+                        <a asp-controller="Reservations" asp-action="Index" class="px-3 py-2 rounded-md text-sm font-medium text-white bg-blue-600 hover:text-gray-900 hover:bg-gray-100 transition">My Reservations</a>
                         <a asp-controller="Account" asp-action="Logout" class="px-3 py-2 rounded-md text-sm font-medium bg-red-100 text-red-700 hover:bg-red-200 transition">Logout</a>
                     }
                     else
@@ -52,7 +52,6 @@
 
             <div id="mobile-menu" class="hidden md:hidden pb-3 border-t">
                 <a asp-controller="Home" asp-action="Index" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100">Home</a>
-                <a asp-controller="Screenings" asp-action="Index" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100">Screenings</a>
                 @if(Context.Session.GetInt32("UserId") != null)
                 {
                     <a asp-controller="Account" asp-action="Edit" asp-route-id="@Context.Session.GetInt32("UserId")" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100">Profile</a>

@@ -1,0 +1,105 @@
+@model MvcRental.ViewModels.ReservationListItemViewModel
+@using MvcRental.Models
+@{
+    ViewData["Title"] = $"Reservation #{Model.Id}";
+    bool isAdmin = User.IsInRole(AppRoles.Administrator);
+}
+
+<partial name="_Messages" />
+
+<div class="mx-auto max-w-3xl px-4 py-8">
+
+    <a asp-action="@(isAdmin ? "All" : "Index")"
+       class="mb-6 inline-flex items-center text-sm text-gray-500 hover:text-gray-800">
+        &larr; Back to the list
+    </a>
+
+    <div class="overflow-hidden rounded-2xl bg-white shadow-lg">
+
+        <!-- Header -->
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b bg-gray-50 px-6 py-6">
+            <h1 class="text-3xl font-bold text-gray-900">Reservation #@Model.Id</h1>
+            @if (Model.IsOpen)
+            {
+                <span class="inline-block rounded-full bg-yellow-100 px-4 py-1.5 text-sm font-semibold text-yellow-800">Open</span>
+            }
+            else
+            {
+                <span class="inline-block rounded-full bg-gray-100 px-4 py-1.5 text-sm font-semibold text-gray-700">Returned</span>
+            }
+        </div>
+
+        <!-- Details -->
+        <dl class="divide-y divide-gray-100 text-sm">
+            <div class="grid gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-4">
+                <dt class="text-gray-500">Equipment</dt>
+                <dd class="sm:col-span-2">
+                    <div class="font-medium text-gray-900">@Model.InventoryNumber, unit @Model.UnitNumber</div>
+                    <div class="mt-1 text-xs text-gray-500">@Model.Description</div>
+                </dd>
+            </div>
+
+            @if (isAdmin)
+            {
+                <div class="grid gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-4">
+                    <dt class="text-gray-500">User</dt>
+                    <dd class="font-medium text-gray-900 sm:col-span-2">@Model.UserName</dd>
+                </div>
+            }
+
+            <div class="grid gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-4">
+                <dt class="text-gray-500">Picked up at</dt>
+                <dd class="font-medium text-gray-900 sm:col-span-2">@Model.PickupLocationName</dd>
+            </div>
+
+            <div class="grid gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-4">
+                <dt class="text-gray-500">Started</dt>
+                <dd class="font-medium text-gray-900 sm:col-span-2">@Model.StartDate.ToString("yyyy-MM-dd HH:mm") (UTC)</dd>
+            </div>
+
+            <div class="grid gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-4">
+                <dt class="text-gray-500">Planned return</dt>
+                <dd class="font-medium text-gray-900 sm:col-span-2">@Model.PlannedReturnDate.ToString("yyyy-MM-dd")</dd>
+            </div>
+
+            <div class="grid gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-4">
+                <dt class="text-gray-500">Returned</dt>
+                <dd class="font-medium text-gray-900 sm:col-span-2">
+                    @if (Model.ActualReturnDate.HasValue)
+                    {
+                        @:@Model.ActualReturnDate.Value.ToString("yyyy-MM-dd HH:mm") (UTC), to @Model.ReturnLocationName
+                    }
+                    else
+                    {
+                        <span class="font-normal text-gray-500">Not yet</span>
+                    }
+                </dd>
+            </div>
+
+            <div class="grid gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-4">
+                <dt class="text-gray-500">Daily rate</dt>
+                <dd class="font-medium text-gray-900 sm:col-span-2">@Model.DailyRate.ToString("0.00")</dd>
+            </div>
+
+            <div class="grid gap-1 bg-gray-50 px-6 py-4 sm:grid-cols-3 sm:gap-4">
+                <dt class="text-gray-500">Total cost</dt>
+                <dd class="text-xl font-bold text-gray-900 sm:col-span-2">@Model.TotalCost.ToString("0.00")</dd>
+            </div>
+        </dl>
+
+        <!-- Actions -->
+        <div class="flex flex-col-reverse gap-3 border-t p-6 sm:flex-row sm:justify-end">
+            <a asp-action="@(isAdmin ? "All" : "Index")"
+               class="rounded-xl border border-gray-300 px-6 py-2.5 text-center text-sm font-semibold text-gray-700 transition hover:bg-gray-50">
+                Back to the list
+            </a>
+            @if (Model.IsOpen)
+            {
+                <a asp-action="Return" asp-route-id="@Model.Id"
+                   class="rounded-xl bg-blue-600 px-6 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-blue-700">
+                    Return equipment
+                </a>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,59 @@
+﻿@model List<MvcRental.ViewModels.LocationListItemViewModel>
+@{
+    ViewData["Title"] = "Rental locations";
+}
+
+<partial name="_Messages" />
+
+<div class="mx-auto max-w-4xl px-4 py-8">
+
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <h1 class="text-2xl font-bold text-gray-900">Rental locations</h1>
+        <a asp-action="CreateLocation"
+           class="rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-green-700">
+            Add location
+        </a>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800">
+            There are no rental locations yet.
+        </div>
+    }
+    else
+    {
+        <div class="overflow-x-auto rounded-2xl border bg-white shadow-sm">
+            <table class="min-w-full divide-y divide-gray-200 text-sm">
+                <thead class="bg-gray-50 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    <tr>
+                        <th class="px-4 py-3">Name</th>
+                        <th class="px-4 py-3">City</th>
+                        <th class="px-4 py-3 text-right">Units stored</th>
+                        <th class="px-4 py-3"></th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @foreach (var l in Model)
+                    {
+                        <tr class="transition hover:bg-gray-50">
+                            <td class="px-4 py-3 font-medium text-gray-900">@l.Name</td>
+                            <td class="px-4 py-3 text-gray-700">@l.City</td>
+                            <td class="px-4 py-3 text-right text-gray-700">@l.UnitCount</td>
+                            <td class="whitespace-nowrap px-4 py-3 text-right">
+                                <a asp-action="EditLocation" asp-route-id="@l.Id"
+                                   class="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-700 transition hover:bg-gray-50">
+                                    Edit
+                                </a>
+                                <a asp-action="DeleteLocation" asp-route-id="@l.Id"
+                                   class="ml-1 rounded-lg border border-red-300 px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-50">
+                                    Delete
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

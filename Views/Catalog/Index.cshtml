@@ -17,22 +17,46 @@
     }
 </div>
 
-<form method="get" asp-action="Index" class="flex justify-content-between align-items-center g-2 mb-4 my-4 space-x-4 space-y-2">
-    <div class="">
-        <input asp-for="Search" class="form-control" placeholder="Search by description or inventory number" />
+<form method="get" asp-action="Index"
+      class="my-6 grid gap-4 rounded-2xl border bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
+
+    <div class="lg:col-span-5">
+        <label asp-for="Search" class="mb-1 block text-sm font-medium text-gray-700">Search</label>
+        <div class="relative">
+            <svg class="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400"
+                 fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z" />
+            </svg>
+            <input asp-for="Search" placeholder="Description or inventory number"
+                   class="w-full rounded-xl border-gray-300 py-2.5 pl-10 pr-4 text-sm focus:border-blue-500 focus:ring-blue-500" />
+        </div>
     </div>
-    <div class="">
-        <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select">
+
+    <div class="lg:col-span-3">
+        <label asp-for="CategoryId" class="mb-1 block text-sm font-medium text-gray-700">Category</label>
+        <select asp-for="CategoryId" asp-items="Model.Categories"
+                class="w-full rounded-xl border-gray-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
             <option value="">All categories</option>
         </select>
     </div>
-    <div class="">
-        <select asp-for="LocationId" asp-items="Model.Locations" class="form-select">
+
+    <div class="lg:col-span-2">
+        <label asp-for="LocationId" class="mb-1 block text-sm font-medium text-gray-700">Location</label>
+        <select asp-for="LocationId" asp-items="Model.Locations"
+                class="w-full rounded-xl border-gray-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
             <option value="">All locations</option>
         </select>
     </div>
-    <div class="">
-        <button type="submit" class="ml-2 px-8 py-2 rounded-md text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 transition">Filter</button>
+
+    <div class="flex gap-2 sm:col-span-2 lg:col-span-2">
+        <button type="submit"
+                class="flex-1 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700">
+            Filter
+        </button>
+        <a asp-action="Index"
+           class="rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50">
+            Reset
+        </a>
     </div>
 </form>
 
@@ -73,7 +97,7 @@ else
                         <span>@s.DailyRentalCost.ToString("0.00")</span>
                     </div>
                         <div class="flex gap-2 pt-4">
-                        <a asp-controller="Reservations" asp-action="Create" asp-route-id="@s.Id" class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition text-center">
+                        <a asp-action="Details" asp-route-id="@s.Id" class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition text-center">
                                 Book Now
                             </a>
                             @if (Context.Session.GetInt32("IsAdmin") == 1)

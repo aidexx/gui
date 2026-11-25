@@ -139,6 +139,7 @@ namespace MvcRental.Controllers
                 FirstName = user.FirstName,
                 LastName = user.LastName,
                 PhoneNumber = user.PhoneNumber,
+                Balance = user.Balance,
                 Password = "",
                 RowVersion = user.RowVersion
             };
@@ -163,6 +164,11 @@ namespace MvcRental.Controllers
 
             userToUpdate.FirstName = Request.Form["FirstName"]!;
             userToUpdate.LastName = Request.Form["LastName"]!;
+            if(decimal.TryParse(Request.Form["Balance"]!, out decimal balance))
+            {
+                userToUpdate.Balance = balance;
+            }
+            //userToUpdate.Balance = Request.Form["LastName"]!; decimal.TryParse(Request.Form["LastName"]!.ToArray(), out userToUpdate.Balance);
             userToUpdate.PhoneNumber = Request.Form["PhoneNumber"]!;
 
             if (string.IsNullOrWhiteSpace(userToUpdate.FirstName) || string.IsNullOrWhiteSpace(userToUpdate.LastName) || string.IsNullOrWhiteSpace(userToUpdate.PhoneNumber))
@@ -200,8 +206,8 @@ namespace MvcRental.Controllers
                     }
 
                     TempData["Success"] = "Profile updated successfully!";
-                    return RedirectToAction("Index", "Home");
-                }
+                    return RedirectToAction("Users");
+            }
                 catch (DbUpdateConcurrencyException ex)
                 {
 
@@ -222,14 +228,13 @@ namespace MvcRental.Controllers
                 return Unauthorized();
             }
 
-            if (id == 1)
-            {
-                TempData["Error"] = "Cannot delete the admin account.";
-                return RedirectToAction("Edit", new { id });
-            }
-
             var user = await _db.Users.FindAsync(id);
             if (user == null) return NotFound();
+            if (user.IsAdmin)
+            {
+                TempData["Error"] = "Cannot delete the admin account.";
+                return RedirectToAction("Users");
+            }
             return View(user);
         }
 

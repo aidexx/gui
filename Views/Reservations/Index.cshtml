@@ -1,0 +1,16 @@
+@model MvcRental.ViewModels.ReservationListViewModel
+@{
+    ViewData["Title"] = "My reservations";
+}
+
+<partial name="_Messages" />
+
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <h1 class="text-2xl font-bold text-gray-900">My reservations</h1>
+    <a asp-controller="Catalog" asp-action="Index"
+       class="rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-green-700">
+        Rent equipment
+    </a>
+</div>
+
+<partial name="_ReservationTable" model="Model" />

@@ -1,0 +1,68 @@
+@model MvcRental.ViewModels.ReturnReservationViewModel
+@{
+    ViewData["Title"] = "Return equipment";
+}
+
+<div class="mx-auto max-w-3xl px-4 py-8">
+
+    <a asp-action="Details" asp-route-id="@Model.Id"
+       class="mb-6 inline-flex items-center text-sm text-gray-500 hover:text-gray-800">
+        &larr; Back to reservation
+    </a>
+
+    <div class="overflow-hidden rounded-2xl bg-white shadow-lg">
+
+        <!-- Header -->
+        <div class="border-b bg-gray-50 px-6 py-6">
+            <h1 class="text-3xl font-bold text-gray-900">Return equipment</h1>
+        </div>
+
+        <!-- Details -->
+        <dl class="divide-y divide-gray-100 text-sm">
+            <div class="grid gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-4">
+                <dt class="text-gray-500">Equipment</dt>
+                <dd class="sm:col-span-2">
+                    <div class="font-medium text-gray-900">@Model.InventoryNumber</div>
+                    <div class="mt-1 text-xs text-gray-500">@Model.Description</div>
+                </dd>
+            </div>
+
+            <div class="grid gap-1 px-6 py-4 sm:grid-cols-3 sm:gap-4">
+                <dt class="text-gray-500">Picked up at</dt>
+                <dd class="font-medium text-gray-900 sm:col-span-2">@Model.PickupLocationName</dd>
+            </div>
+        </dl>
+
+        <!-- Form -->
+        <form asp-action="Return" method="post" class="space-y-6 border-t p-6">
+            <div asp-validation-summary="ModelOnly" class="rounded-xl bg-red-50 p-4 text-sm text-red-700"></div>
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="RowVersion" />
+
+            <div>
+                <label asp-for="ReturnLocationId" class="mb-2 block text-base font-medium text-gray-700"></label>
+                <select asp-for="ReturnLocationId" asp-items="Model.Locations"
+                        class="w-full rounded-xl border-gray-300 px-4 py-3 text-lg focus:border-blue-500 focus:ring-blue-500"></select>
+                <span asp-validation-for="ReturnLocationId" class="mt-1 block text-sm text-red-600"></span>
+                <p class="mt-2 text-sm text-gray-500">
+                    By default the equipment is returned to the location where it was picked up.
+                </p>
+            </div>
+
+            <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <a asp-action="Details" asp-route-id="@Model.Id"
+                   class="rounded-xl border border-gray-300 px-6 py-3 text-center text-lg font-semibold text-gray-700 transition hover:bg-gray-50">
+                    Cancel
+                </a>
+                <button type="submit"
+                        class="rounded-xl bg-blue-600 px-6 py-3 text-lg font-semibold text-white transition hover:bg-blue-700">
+                    Confirm return
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

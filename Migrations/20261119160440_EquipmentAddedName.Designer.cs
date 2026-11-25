@@ -262,7 +262,7 @@ namespace MvcRental.Migrations
                     b.ToTable("EquipmentUnits");
                 });
 
-            modelBuilder.Entity("MvcRental.Models.Rental", b =>
+            modelBuilder.Entity("MvcRental.Models.Rentals", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -364,7 +364,7 @@ namespace MvcRental.Migrations
                         .HasForeignKey("PerformedByAdminId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("MvcRental.Models.Rental", "Rental")
+                    b.HasOne("MvcRental.Models.Rentals", "Rentals")
                         .WithMany()
                         .HasForeignKey("RentalId")
                         .OnDelete(DeleteBehavior.Restrict);
@@ -377,7 +377,7 @@ namespace MvcRental.Migrations
 
                     b.Navigation("PerformedByAdmin");
 
-                    b.Navigation("Rental");
+                    b.Navigation("Rentals");
 
                     b.Navigation("User");
                 });
@@ -446,7 +446,7 @@ namespace MvcRental.Migrations
                     b.Navigation("Equipment");
                 });
 
-            modelBuilder.Entity("MvcRental.Models.Rental", b =>
+            modelBuilder.Entity("MvcRental.Models.Rentals", b =>
                 {
                     b.HasOne("MvcRental.Models.EquipmentUnit", "EquipmentUnit")
                         .WithMany("Rentals")

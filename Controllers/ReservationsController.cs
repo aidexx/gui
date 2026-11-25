@@ -15,7 +15,6 @@ namespace MvcRental.Controllers;
 /// the cost is paid from the user's account, and the unit is returned later
 /// (by default to the same location, optionally to another one).
 /// </summary>
-[Authorize]
 public class ReservationsController : Controller
 {
     private readonly RentalDbContext _db;
@@ -27,7 +26,7 @@ public class ReservationsController : Controller
 
     private int? CurrentUserId => HttpContext.Session.GetInt32("UserId");
 
-    private bool IsAdmin => User.IsInRole(AppRoles.Administrator);
+    private bool IsAdmin => HttpContext.Session.GetInt32("IsAdmin") == 1;
 
     // ---------- Lists ----------
 
@@ -41,9 +40,12 @@ public class ReservationsController : Controller
     }
 
     // GET /Reservations/All?onlyOpen=true  (administrators: all reservations)
-    [Authorize(Roles = AppRoles.Administrator)]
     public async Task<IActionResult> All(bool onlyOpen = false)
     {
+        if (HttpContext.Session.GetInt32("IsAdmin") != 1)
+        {
+            return Unauthorized();
+        }
         IQueryable<Rental> query = _db.Rentals.AsNoTracking();
 
         if (onlyOpen)
@@ -136,7 +138,7 @@ public class ReservationsController : Controller
         }
 
         // The day of renting and the return day are both charged.
-        int days = (vm.PlannedReturnDate.Date - today).Days + 1;
+        int days = (vm.PlannedReturnDate.Date - today).Days;
         decimal total = days * equipment.DailyRentalCost;
 
         if (user.Balance < total)

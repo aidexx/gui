@@ -116,6 +116,7 @@ public class CatalogController : Controller
         var vm = new CatalogDetailsViewModel
         {
             Id = equipment.Id,
+            Name = equipment.Name,
             InventoryNumber = equipment.InventoryNumber,
             Description = equipment.Description,
             CategoryName = equipment.Category.Name,
@@ -124,10 +125,11 @@ public class CatalogController : Controller
             DailyRentalCost = equipment.DailyRentalCost,
             TotalUnits = await _db.EquipmentUnits
                 .CountAsync(u => u.EquipmentId == id && u.Status != UnitStatus.Withdrawn),
-            Availability = availability
+            Availability = availability,
+            //Locations = await _db.RentalLocations.Where(l => l.Id == equipment.Id).ToListAsync(),
         };
 
-        if (User.IsInRole(AppRoles.Administrator))
+        if (HttpContext.Session.GetInt32("IsAdmin") == 1)
         {
             vm.Locations = await LocationListAsync();
         }
@@ -480,6 +482,170 @@ public class CatalogController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    private bool IsAdmin => HttpContext.Session.GetInt32("IsAdmin") == 1;
+
+    // ---------- Rental locations (administrators) ----------
+
+    // GET /Catalog/Locations
+    public async Task<IActionResult> Locations()
+    {
+        if (!IsAdmin) return Unauthorized();
+
+        var items = await _db.RentalLocations
+            .AsNoTracking()
+            .OrderBy(l => l.Name)
+            .Select(l => new LocationListItemViewModel
+            {
+                Id = l.Id,
+                Name = l.Name,
+                City = l.City,
+                UnitCount = _db.EquipmentUnits.Count(u => u.CurrentLocationId == l.Id)
+            })
+            .ToListAsync();
+
+        return View(items);
+    }
+
+    // GET /Catalog/CreateLocation
+    public IActionResult CreateLocation()
+    {
+        if (!IsAdmin) return Unauthorized();
+        return View("LocationForm", new LocationFormViewModel());
+    }
+
+    // POST /Catalog/CreateLocation
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateLocation(LocationFormViewModel vm)
+    {
+        if (!IsAdmin) return Unauthorized();
+
+        await ValidateLocationAsync(vm);
+        if (!ModelState.IsValid) return View("LocationForm", vm);
+
+        _db.RentalLocations.Add(new RentalLocation
+        {
+            Name = vm.Name.Trim(),
+            City = vm.City.Trim()
+        });
+        await _db.SaveChangesAsync();
+
+        TempData["Message"] = $"Location {vm.Name.Trim()} was created.";
+        return RedirectToAction(nameof(Locations));
+    }
+
+    // GET /Catalog/EditLocation/5
+    public async Task<IActionResult> EditLocation(int? id)
+    {
+        if (!IsAdmin) return Unauthorized();
+        if (id == null) return NotFound();
+
+        var location = await _db.RentalLocations.AsNoTracking().FirstOrDefaultAsync(l => l.Id == id);
+        if (location == null) return NotFound();
+
+        return View("LocationForm", new LocationFormViewModel
+        {
+            Id = location.Id,
+            Name = location.Name,
+            City = location.City
+        });
+    }
+
+    // POST /Catalog/EditLocation/5
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditLocation(int id, LocationFormViewModel vm)
+    {
+        if (!IsAdmin) return Unauthorized();
+        if (id != vm.Id) return NotFound();
+
+        await ValidateLocationAsync(vm);
+        if (!ModelState.IsValid) return View("LocationForm", vm);
+
+        var location = await _db.RentalLocations.FirstOrDefaultAsync(l => l.Id == id);
+        if (location == null) return NotFound();
+
+        location.Name = vm.Name.Trim();
+        location.City = vm.City.Trim();
+        await _db.SaveChangesAsync();
+
+        TempData["Message"] = "Location was updated.";
+        return RedirectToAction(nameof(Locations));
+    }
+
+    // GET /Catalog/DeleteLocation/5
+    public async Task<IActionResult> DeleteLocation(int? id)
+    {
+        if (!IsAdmin) return Unauthorized();
+        if (id == null) return NotFound();
+
+        var vm = await _db.RentalLocations
+            .AsNoTracking()
+            .Where(l => l.Id == id)
+            .Select(l => new LocationDeleteViewModel
+            {
+                Id = l.Id,
+                Name = l.Name,
+                City = l.City,
+                UnitCount = _db.EquipmentUnits.Count(u => u.CurrentLocationId == l.Id)
+            })
+            .FirstOrDefaultAsync();
+
+        if (vm == null) return NotFound();
+        return View(vm);
+    }
+
+    // POST /Catalog/DeleteLocation/5
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteLocation(int id)
+    {
+        if (!IsAdmin) return Unauthorized();
+
+        var location = await _db.RentalLocations.FirstOrDefaultAsync(l => l.Id == id);
+        if (location == null)
+        {
+            TempData["Message"] = "The location was already deleted.";
+            return RedirectToAction(nameof(Locations));
+        }
+
+        // Units currently stored here would be left without a location.
+        if (await _db.EquipmentUnits.AnyAsync(u => u.CurrentLocationId == id))
+        {
+            TempData["Error"] = "This location still holds equipment units. Move them elsewhere first.";
+            return RedirectToAction(nameof(Locations));
+        }
+
+        _db.RentalLocations.Remove(location);
+
+        try
+        {
+            await _db.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            // Foreign keys from rentals or transfers that used this location.
+            _db.ChangeTracker.Clear();
+            TempData["Error"] = "This location is used in rental or transfer history and cannot be deleted.";
+            return RedirectToAction(nameof(Locations));
+        }
+
+        TempData["Message"] = "Location was deleted.";
+        return RedirectToAction(nameof(Locations));
+    }
+
+    private async Task ValidateLocationAsync(LocationFormViewModel vm)
+    {
+        if (string.IsNullOrWhiteSpace(vm.Name) || string.IsNullOrWhiteSpace(vm.City)) return;
+
+        string name = vm.Name.Trim();
+        string city = vm.City.Trim();
+
+        bool duplicate = await _db.RentalLocations
+            .AnyAsync(l => l.Name == name && l.City == city && l.Id != vm.Id);
+
+        if (duplicate)
+        {
+            ModelState.AddModelError(string.Empty, "A location with this name already exists in this city.");
+        }
+    }
     // ---------- Helpers ----------
 
     private async Task ValidateFormAsync(EquipmentFormViewModel vm, bool isCreate)

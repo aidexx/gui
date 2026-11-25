@@ -1,0 +1,131 @@
+
+@model MvcRental.ViewModels.CreateReservationViewModel
+@{
+    ViewData["Title"] = "Book " + Model.Name;
+    var minDate = DateTime.Today.AddDays(1);
+    var returnDate = Model.PlannedReturnDate >= minDate ? Model.PlannedReturnDate : minDate;
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+}
+
+<div class="mx-auto max-w-3xl px-4 py-8">
+
+    <a asp-controller="Catalog" asp-action="Details" asp-route-id="@Model.EquipmentId"
+       class="mb-6 inline-flex items-center text-sm text-gray-500 hover:text-gray-800">
+        &larr; Back to item
+    </a>
+
+    <div class="overflow-hidden rounded-2xl bg-white shadow-lg">
+
+        <!-- Equipment summary -->
+        <div class="border-b bg-gray-50 px-6 py-6">
+            <h1 class="text-3xl font-bold text-gray-900">Book: @Model.Name</h1>
+            <p class="mt-1 text-sm text-gray-500">Inventory no. @Model.InventoryNumber</p>
+            <p class="mt-4 line-clamp-3 leading-relaxed text-gray-700">@Model.Description</p>
+        </div>
+
+        <!-- Money info -->
+        <div class="grid gap-4 border-b p-6 sm:grid-cols-2">
+            <div class="rounded-xl border bg-gray-50 p-5">
+                <p class="text-xs uppercase tracking-wide text-gray-500">Daily rental</p>
+                <p class="mt-1 text-2xl font-bold text-gray-900">@Model.DailyRentalCost.ToString("C")</p>
+            </div>
+            <div class="rounded-xl border bg-gray-50 p-5">
+                <p class="text-xs uppercase tracking-wide text-gray-500">Your balance</p>
+                <p class="mt-1 text-2xl font-bold @(Model.Balance > 0 ? "text-green-700" : "text-red-600")">
+                    @Model.Balance.ToString("C")
+                </p>
+            </div>
+        </div>
+
+        <!-- Form -->
+        <form asp-controller="Reservations" asp-action="Create" method="post" class="space-y-6 p-6"
+              id="reservationForm"
+              data-daily="@Model.DailyRentalCost.ToString(inv)"
+              data-balance="@Model.Balance.ToString(inv)">
+
+            <div asp-validation-summary="ModelOnly" class="rounded-xl bg-red-50 p-4 text-sm text-red-700"></div>
+
+            <input type="hidden" asp-for="EquipmentId" />
+
+            @if (Model.Locations.Count == 0)
+            {
+                <div class="rounded-xl bg-yellow-50 p-4 text-sm text-yellow-800">
+                    No units of this item are currently available at any location.
+                </div>
+            }
+
+            <div>
+                <label asp-for="PickupLocationId" class="mb-2 block text-base font-medium text-gray-700"></label>
+                <select asp-for="PickupLocationId" asp-items="Model.Locations"
+                        class="w-full rounded-xl border-gray-300 px-4 py-3 text-lg focus:border-blue-500 focus:ring-blue-500">
+                    <option value="">Select location...</option>
+                </select>
+                <span asp-validation-for="PickupLocationId" class="mt-1 block text-sm text-red-600"></span>
+            </div>
+
+            <div>
+                <label asp-for="PlannedReturnDate" class="mb-2 block text-base font-medium text-gray-700"></label>
+                <input asp-for="PlannedReturnDate" type="date"
+                       value="@returnDate.ToString("yyyy-MM-dd")"
+                       min="@minDate.ToString("yyyy-MM-dd")"
+                       class="w-full rounded-xl border-gray-300 px-4 py-3 text-lg focus:border-blue-500 focus:ring-blue-500" />
+                <span asp-validation-for="PlannedReturnDate" class="mt-1 block text-sm text-red-600"></span>
+            </div>
+
+            <!-- Cost estimate -->
+            <div class="rounded-xl border bg-gray-50 p-5">
+                <div class="flex items-center justify-between text-sm text-gray-600">
+                    <span>Rental days</span>
+                    <span id="estDays" class="font-medium text-gray-900">-</span>
+                </div>
+                <div class="mt-2 flex items-center justify-between">
+                    <span class="text-sm text-gray-600">Estimated cost</span>
+                    <span id="estTotal" class="text-2xl font-bold text-gray-900">-</span>
+                </div>
+                <p id="estWarning" class="mt-3 hidden text-sm font-medium text-red-600">
+                    The estimated cost exceeds your current balance.
+                </p>
+            </div>
+
+            <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <a asp-controller="Catalog" asp-action="Details" asp-route-id="@Model.EquipmentId"
+                   class="rounded-xl border border-gray-300 px-6 py-3 text-center text-lg font-semibold text-gray-700 transition hover:bg-gray-50">
+                    Cancel
+                </a>
+                <button type="submit" disabled="@(Model.Locations.Count == 0)"
+                        class="rounded-xl bg-blue-600 px-6 py-3 text-lg font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
+                    Confirm booking
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const form = document.getElementById('reservationForm');
+            const daily = parseFloat(form.dataset.daily);
+            const balance = parseFloat(form.dataset.balance);
+            const input = document.getElementById('PlannedReturnDate');
+            const days = document.getElementById('estDays');
+            const total = document.getElementById('estTotal');
+            const warn = document.getElementById('estWarning');
+
+            function update() {
+                if (!input.value) { days.textContent = total.textContent = '-'; return; }
+                const today = new Date(); today.setHours(0, 0, 0, 0);
+                const ret = new Date(input.value + 'T00:00:00');
+                const n = Math.max(1, Math.round((ret - today) / 86400000));
+                const cost = n * daily;
+                days.textContent = n;
+                total.textContent = cost.toFixed(2);
+                warn.classList.toggle('hidden', cost <= balance);
+            }
+
+            input.addEventListener('input', update);
+            update();
+        })();
+    </script>
+}
