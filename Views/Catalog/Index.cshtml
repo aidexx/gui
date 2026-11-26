@@ -12,8 +12,8 @@
     @if (isAdmin)
     {
         <a asp-action="Create" class="px-3 py-2 rounded-md text-sm font-medium text-white bg-red-400 hover:bg-red-500 transition">Manage Items</a>
-        <a asp-action="Login" class="px-3 py-2 rounded-md text-sm font-medium text-white bg-red-400 hover:bg-red-500 transition">Manage Locations</a>
-        <a asp-action="Login" class="px-3 py-2 rounded-md text-sm font-medium text-white bg-red-400 hover:bg-red-500 transition">Manage Categories</a>
+        <a asp-action="Locations" class="px-3 py-2 rounded-md text-sm font-medium text-white bg-red-400 hover:bg-red-500 transition">Manage Locations</a>
+        <!-- <a asp-action="Categories" class="px-3 py-2 rounded-md text-sm font-medium text-white bg-red-400 hover:bg-red-500 transition">Manage Categories</a> -->
     }
 </div>
 
@@ -71,6 +71,7 @@ else
         <div class="grid md:grid-cols-1 lg:grid-cols-1 gap-6">
             @foreach (var s in Model.Items)
             {
+                <a asp-action="Details" asp-route-id="@s.Id">
                 <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition overflow-hidden">
                 <div class="bg-gradient-to-r from-blue-600 to-blue-700 p-4 text-white">
                         <h2 class="text-xl text-white font-bold">@s.Name</h2>
@@ -100,18 +101,10 @@ else
                         <a asp-action="Details" asp-route-id="@s.Id" class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition text-center">
                                 Book Now
                             </a>
-                            @if (Context.Session.GetInt32("IsAdmin") == 1)
-                            {
-                                <a asp-action="Delete" asp-route-id="@s.Id" class="px-4 py-2 bg-red-100 text-red-600 rounded-lg font-semibold hover:bg-red-200 transition">
-                                    Delete
-                                </a>
-                                <a asp-action="Edit" asp-route-id="@s.Id" class="px-4 py-2 bg-red-100 text-red-600 rounded-lg font-semibold hover:bg-red-200 transition">
-                                    Edit
-                                </a>
-                            }
                         </div>
                     </div>
                 </div>
+                </a>
             }
         </div>
 }

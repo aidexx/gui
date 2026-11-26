@@ -115,6 +115,8 @@
                 }
             </div>
 
+
+
             <!-- Details sidebar -->
             <aside class="space-y-4">
                 <div class="rounded-xl border bg-gray-50 p-5">
@@ -137,6 +139,15 @@
                     </div>
                 </dl>
             </aside>
+                        @if (Context.Session.GetInt32("IsAdmin") == 1)
+            {
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="px-4 py-2 bg-red-100 text-red-600 rounded-lg font-semibold hover:bg-red-200 transition">
+                                    Delete
+            </a>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="px-4 py-2 bg-red-100 text-red-600 rounded-lg font-semibold hover:bg-red-200 transition">
+                                    Edit
+            </a>
+            }
         </div>
 
     </div>
