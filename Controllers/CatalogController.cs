@@ -99,12 +99,14 @@ public class CatalogController : Controller
                         && u.CurrentLocationId != null)
             .GroupBy(u => new
             {
+                UnitId = u.EquipmentId,
                 LocationId = u.CurrentLocationId!.Value,
                 u.CurrentLocation!.Name,
                 u.CurrentLocation.City
             })
             .Select(g => new LocationAvailabilityViewModel
             {
+                UnitId = g.Key.UnitId,
                 LocationId = g.Key.LocationId,
                 LocationName = g.Key.Name,
                 City = g.Key.City,
@@ -336,7 +338,8 @@ public class CatalogController : Controller
         return RedirectToAction(nameof(Details), new { id });
     }
 
-    // POST /Catalog/AddUnits/5  (adds units to an existing batch)
+    // POST /Catalog/AddUnits/5
+    // Sets the number of available units of this equipment at the given location to `count`.
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> AddUnits(int id, int count, int locationId)
     {
@@ -352,9 +355,9 @@ public class CatalogController : Controller
             return NotFound();
         }
 
-        if (count < 1 || count > 1000)
+        if (count < 0 || count > 1000)
         {
-            TempData["Error"] = "The number of units must be between 1 and 1000.";
+            TempData["Error"] = "The number of units must be between 0 and 1000.";
             return RedirectToAction(nameof(Details), new { id });
         }
 
@@ -364,30 +367,92 @@ public class CatalogController : Controller
             return RedirectToAction(nameof(Details), new { id });
         }
 
-        int lastNumber = await _db.EquipmentUnits
-            .Where(u => u.EquipmentId == id)
-            .MaxAsync(u => (int?)u.UnitNumber) ?? 0;
+        // Units that are physically here and free. Rented or withdrawn units are never touched.
+        var atLocation = await _db.EquipmentUnits
+            .Where(u => u.EquipmentId == id
+                        && u.CurrentLocationId == locationId
+                        && u.Status == UnitStatus.Available)
+            .OrderByDescending(u => u.UnitNumber)
+            .ToListAsync();
 
-        for (int i = 1; i <= count; i++)
+        int difference = count - atLocation.Count;
+
+        if (difference == 0)
         {
-            _db.EquipmentUnits.Add(new EquipmentUnit
+            TempData["Message"] = "The number of units at this location is already " + count + ".";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        int added = 0, deleted = 0, withdrawn = 0;
+
+        if (difference > 0)
+        {
+            // Numbers are never reused: the maximum includes withdrawn units too.
+            int lastNumber = await _db.EquipmentUnits
+                .Where(u => u.EquipmentId == id)
+                .MaxAsync(u => (int?)u.UnitNumber) ?? 0;
+
+            for (int i = 1; i <= difference; i++)
             {
-                EquipmentId = id,
-                UnitNumber = lastNumber + i,
-                Status = UnitStatus.Available,
-                CurrentLocationId = locationId
-            });
+                _db.EquipmentUnits.Add(new EquipmentUnit
+                {
+                    EquipmentId = id,
+                    UnitNumber = lastNumber + i,
+                    Status = UnitStatus.Available,
+                    CurrentLocationId = locationId
+                });
+            }
+
+            added = difference;
+        }
+        else
+        {
+            // Remove the highest unit numbers first.
+            var toRemove = atLocation.Take(-difference).ToList();
+            var ids = toRemove.Select(u => u.Id).ToList();
+
+            // Units with rental or transfer history are kept (as withdrawn) so the history stays valid.
+            var usedInRentals = await _db.Rentals
+                .Where(r => ids.Contains(r.EquipmentUnit.Id))
+                .Select(r => r.EquipmentUnit.Id)
+                .ToListAsync();
+
+            var usedInTransfers = await _db.EquipmentTransfers
+                .Where(t => ids.Contains(t.EquipmentUnit.Id))
+                .Select(t => t.EquipmentUnit.Id)
+                .ToListAsync();
+
+            var withHistory = usedInRentals.Concat(usedInTransfers).ToHashSet();
+
+            foreach (var unit in toRemove)
+            {
+                if (withHistory.Contains(unit.Id))
+                {
+                    unit.Status = UnitStatus.Withdrawn;
+                    unit.CurrentLocationId = null;
+                    withdrawn++;
+                }
+                else
+                {
+                    _db.EquipmentUnits.Remove(unit);
+                    deleted++;
+                }
+            }
         }
 
         try
         {
             await _db.SaveChangesAsync();
-            TempData["Message"] = $"{count} unit(s) added.";
+
+            TempData["Message"] = difference > 0
+                ? $"{added} unit(s) added."
+                : $"{deleted} unit(s) deleted" + (withdrawn > 0 ? $", {withdrawn} withdrawn (they have rental or transfer history)." : ".");
         }
         catch (DbUpdateException)
         {
-            // Another administrator added units at the same moment (unit numbers collided).
-            TempData["Error"] = "Units were added by someone else at the same time. Please try again.";
+            // Another administrator changed the units at the same moment, or a unit is still referenced.
+            _db.ChangeTracker.Clear();
+            TempData["Error"] = "The units were changed by someone else at the same time. Please try again.";
         }
 
         return RedirectToAction(nameof(Details), new { id });
