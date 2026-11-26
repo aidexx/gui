@@ -32,6 +32,7 @@
                     @if(Context.Session.GetInt32("UserId") != null)
                     {
                         <a asp-controller="Reservations" asp-action="Index" class="px-3 py-2 rounded-md text-sm font-medium text-white bg-blue-600 hover:text-gray-900 hover:bg-gray-100 transition">My Reservations</a>
+                        <a asp-controller="Account" asp-action="Edit" asp-route-id="@Context.Session.GetInt32("UserId")" class="px-3 py-2 rounded-md text-sm font-medium bg-red-100 text-red-700 hover:bg-red-200 transition">My account</a>
                         <a asp-controller="Account" asp-action="Logout" class="px-3 py-2 rounded-md text-sm font-medium bg-red-100 text-red-700 hover:bg-red-200 transition">Logout</a>
                     }
                     else

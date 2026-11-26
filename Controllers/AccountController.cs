@@ -149,7 +149,7 @@ namespace MvcRental.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, byte[] rowVersion, string newPassword)
+        public async Task<IActionResult> Edit(int id, byte[] rowVersion, string? newPassword)
         {
             var currentUserId = HttpContext.Session.GetInt32("UserId");
             var isAdmin = HttpContext.Session.GetInt32("IsAdmin") == 1;
@@ -164,10 +164,20 @@ namespace MvcRental.Controllers
 
             userToUpdate.FirstName = Request.Form["FirstName"]!;
             userToUpdate.LastName = Request.Form["LastName"]!;
-            if(decimal.TryParse(Request.Form["Balance"]!, out decimal balance))
+            decimal.TryParse(Request.Form["Balance"]!, out decimal balance);
+            if(balance != userToUpdate.Balance)
             {
-                userToUpdate.Balance = balance;
+                if (isAdmin)
+                {
+                    userToUpdate.Balance = balance;
+                }
+                else
+                {
+                    ViewBag.Error = "Balance is managed by admins.";
+                    return View(userToUpdate);
+                }
             }
+
             //userToUpdate.Balance = Request.Form["LastName"]!; decimal.TryParse(Request.Form["LastName"]!.ToArray(), out userToUpdate.Balance);
             userToUpdate.PhoneNumber = Request.Form["PhoneNumber"]!;
 
@@ -205,8 +215,8 @@ namespace MvcRental.Controllers
                         HttpContext.Session.SetString("UserName", $"{userToUpdate.FirstName} {userToUpdate.LastName}");
                     }
 
-                    TempData["Success"] = "Profile updated successfully!";
-                    return RedirectToAction("Users");
+                    ViewBag.Success = "Profile updated successfully!";
+                    return View(userToUpdate);
             }
                 catch (DbUpdateConcurrencyException ex)
                 {
